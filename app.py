@@ -1,12 +1,41 @@
-from flask import Flask, render_template, request, send_file, after_this_request
+from flask import Flask, render_template, request, send_file
 import yt_dlp
-import imageio_ffmpeg
 import os
 import uuid
+import threading
+import time
 
 app = Flask(__name__)
-DOWNLOAD_FOLDER = "downloads"
-os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
+DOWNLOAD_DIR = "downloads"
+os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
+# Quality options the website is allowed to ask for.
+VIDEO_QUALITIES = {"best", "1080", "720", "480", "360"}
+AUDIO_QUALITIES = {"128", "192", "320"}
+
+
+def ffmpeg_path():
+    """Return the ffmpeg bundled with imageio-ffmpeg, if it is installed."""
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def cleanup(path):
+    time.sleep(300)
+    try:
+        os.remove(path)
+    except Exception:
+        pass
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 
 @app.route("/")
@@ -17,76 +46,89 @@ def home():
 @app.route("/download", methods=["POST"])
 def download():
     url = request.form.get("url", "").strip()
-    format_type = request.form.get("format", "mp4")
+    fmt = request.form.get("format", "mp4")
+    quality = request.form.get("quality", "best")
 
     if not url or not url.startswith(("http://", "https://")):
-        return render_template(
-            "index.html",
-            error="Please paste a valid link starting with http:// or https://",
-        )
+        return render_template("index.html", error="Please paste a valid link.")
 
-    unique_id = str(uuid.uuid4())[:8]
-    output_template = os.path.join(DOWNLOAD_FOLDER, f"{unique_id}_%(title).60s.%(ext)s")
+    if fmt not in ("mp4", "mp3"):
+        fmt = "mp4"
+
+    file_id = str(uuid.uuid4())
+    out_template = os.path.join(DOWNLOAD_DIR, file_id + ".%(ext)s")
 
     ydl_opts = {
-        "outtmpl": output_template,
-        "noplaylist": True,
+        "outtmpl": out_template,
         "quiet": True,
-        "no_warnings": True,
-        "ffmpeg_location": imageio_ffmpeg.get_ffmpeg_exe(),
+        "noplaylist": True,
     }
+    ffmpeg = ffmpeg_path()
+    if ffmpeg:
+        ydl_opts["ffmpeg_location"] = ffmpeg
 
-    if format_type == "mp3":
-        ydl_opts.update({
-            "format": "ba/b",
-            "postprocessors": [{
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "mp3",
-                "preferredquality": "192",
-            }],
-        })
+    if fmt == "mp3":
+        if quality not in AUDIO_QUALITIES:
+            quality = "192"
+        ydl_opts["format"] = "bestaudio/best"
+        ydl_opts["postprocessors"] = [{
+            "key": "FFmpegExtractAudio",
+            "preferredcodec": "mp3",
+            "preferredquality": quality,
+        }]
+        ext = "mp3"
     else:
-        ydl_opts.update({
-            "format": "bv*+ba/b",
-            "merge_output_format": "mp4",
-        })
+        if quality not in VIDEO_QUALITIES:
+            quality = "best"
+        if quality == "best":
+            ydl_opts["format"] = "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
+        else:
+            ydl_opts["format"] = (
+                "bv*[height<=" + quality + "][ext=mp4]+ba[ext=m4a]/"
+                "bv*[height<=" + quality + "]+ba/"
+                "b[height<=" + quality + "][ext=mp4]/"
+                "b[height<=" + quality + "]/b"
+            )
+        ydl_opts["merge_output_format"] = "mp4"
+        ext = "mp4"
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=True)
-            filename = ydl.prepare_filename(info)
-            if format_type == "mp3":
-                filename = os.path.splitext(filename)[0] + ".mp3"
-            else:
-                filename = os.path.splitext(filename)[0] + ".mp4"
+            title = info.get("title", "download")
 
-        if not os.path.exists(filename):
+        file_path = os.path.join(DOWNLOAD_DIR, file_id + "." + ext)
+
+        if not os.path.exists(file_path):
+            for f in os.listdir(DOWNLOAD_DIR):
+                if f.startswith(file_id):
+                    file_path = os.path.join(DOWNLOAD_DIR, f)
+                    ext = f.rsplit(".", 1)[-1]
+                    break
+
+        if not os.path.exists(file_path):
             return render_template(
                 "index.html",
-                error="Could not process the file. Please try another link or format.",
+                error="Download failed. This link may not be supported.",
             )
 
-        @after_this_request
-        def remove_file(response):
-            try:
-                os.remove(filename)
-            except OSError:
-                pass
-            return response
+        safe_title = "".join(
+            c for c in title if c.isalnum() or c in " -_"
+        ).strip()[:60] or "download"
+        download_name = safe_title + "." + ext
 
-        return send_file(filename, as_attachment=True)
+        threading.Thread(target=cleanup, args=(file_path,), daemon=True).start()
 
-    except yt_dlp.utils.DownloadError:
+        return send_file(file_path, as_attachment=True, download_name=download_name)
+
+    except Exception as e:
+        print("ERROR:", e)
         return render_template(
             "index.html",
-            error="Unable to download this video. The link may be private, deleted, or temporarily restricted.",
-        )
-    except Exception:
-        return render_template(
-            "index.html",
-            error="Something went wrong while processing your request. Please try again.",
+            error="Could not download from this link. It may be private, unsupported, or blocked.",
         )
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
