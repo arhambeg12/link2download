@@ -62,4 +62,103 @@ button.main:disabled{opacity:.65;cursor:wait}
 <span class="badge">✓ 100% free</span>
 <span class="badge">✓ Works on Any Device</span>
 </div>
-{% if error %}<div class="error">{{
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="POST" action="/download" onsubmit="document.getElementById('btn').innerText='Processing... Please wait';document.getElementById('btn').disabled=true;">
+<div class="linkrow">
+<input type="text" id="url" name="url" placeholder="Paste video link here" required>
+<button type="button" class="pastebtn" onclick="pasteLink()">Paste</button>
+</div>
+<div class="row">
+<select id="format" name="format" onchange="updateQuality()">
+<option value="mp4">MP4 Video</option>
+<option value="mp3">MP3 Audio</option>
+</select>
+<select id="quality" name="quality"></select>
+</div>
+<button id="btn" class="main" type="submit">Download Now</button>
+</form>
+<p class="note">Big videos take a little time. Please wait after tapping Download Now and do not refresh the page.</p>
+<div class="sites">
+<span class="site">▶ YouTube</span>
+<span class="site">◎ Instagram</span>
+<span class="site">f Facebook</span>
+<span class="site">𝕏 Twitter</span>
+</div>
+<div class="features">
+<div class="feature"><div class="t">⚡ Fast Download</div><div class="d">Paste the link and download quickly.</div></div>
+<div class="feature"><div class="t">🎬 HD Quality</div><div class="d">Choose Best, 1080p, 720p, 480p or 360p.</div></div>
+<div class="feature"><div class="t">🎵 Clear MP3</div><div class="d">Save audio in 128, 192 or 320 kbps.</div></div>
+<div class="feature"><div class="t">📱💻 Phone &amp; Laptop</div><div class="d">Works smoothly on phone, laptop and computer.</div></div>
+</div>
+<div class="steps">
+<div class="step"><div class="n">1</div><div class="d">Copy video link</div></div>
+<div class="step"><div class="n">2</div><div class="d">Paste it above</div></div>
+<div class="step"><div class="n">3</div><div class="d">Tap Download</div></div>
+</div>
+</div>
+
+<div class="info">
+<h2>Free Online Video Downloader</h2>
+<p>Link2Download lets you download videos and audio from a link quickly. Copy a video link from YouTube, Instagram, Facebook or X/Twitter, paste it above, choose MP4 for video or MP3 for audio, pick the quality, and tap Download Now.</p>
+
+<h2>Why You Can Trust Link2Download</h2>
+<ul>
+<li><b>No sign up:</b> we never ask for your name, email, password or payment details.</li>
+<li><b>No app to install:</b> everything works in your browser, on phone, laptop or computer.</li>
+<li><b>Your link stays private:</b> the link you paste is used only to prepare your download.</li>
+<li><b>Files are not kept:</b> your downloaded file is removed from our server within a few minutes.</li>
+<li><b>Free to use:</b> there is no charge for downloading.</li>
+</ul>
+
+<h2>Choose Your Quality</h2>
+<p>For video you can choose Best quality, or 1080p, 720p, 480p and 360p. Smaller quality means a smaller file and faster download, which is useful when your internet is slow or storage is limited. For MP3 audio you can choose 128, 192 or 320 kbps; higher kbps means clearer sound and a slightly bigger file. If the quality you choose is not available for that video, another available quality may be downloaded instead.</p>
+
+<h2>How to Download a Video</h2>
+<p>1. Copy the link of the video you want.<br>2. Paste the link in the box above, or tap the Paste button.<br>3. Choose MP4 Video or MP3 Audio and pick a quality.<br>4. Tap Download Now and wait a little while.</p>
+
+<h2>Download MP3 Audio</h2>
+<p>Want only the sound of a song or video? Choose MP3 Audio and Link2Download will save it as an MP3 file on your phone, laptop or computer.</p>
+
+<h2>Questions and Answers</h2>
+<p><b>Is Link2Download free?</b><br>Yes, it is completely free to use.</p>
+<p><b>Do I need to create an account?</b><br>No. Just paste your link and download.</p>
+<p><b>Why did my download fail?</b><br>The video may be private, removed, or the website may be blocking downloads at that moment. Check that your link is correct and try again after a little while.</p>
+<p><b>Which websites are supported?</b><br>YouTube, Instagram, Facebook and X/Twitter links work in most cases. Private videos cannot be downloaded.</p>
+
+<h2>Please Respect Copyright</h2>
+<p>Please download only videos and audio that you have the right to save, such as your own content or content shared with permission. Link2Download does not host any videos; it only helps you save a copy from a link you provide. All rights belong to the original creators.</p>
+</div>
+
+<p class="footer">© 2026 Link2Download · Free video and audio downloader<br>Made for personal use. Please respect the rights of content creators.</p>
+
+<script>
+function updateQuality(){
+  var format=document.getElementById('format').value;
+  var quality=document.getElementById('quality');
+  var options;
+  if(format==='mp3'){
+    options=[['192','MP3 · 192 kbps (recommended)'],['320','MP3 · 320 kbps (best sound)'],['128','MP3 · 128 kbps (small file)']];
+  }else{
+    options=[['best','Best quality'],['1080','1080p Full HD'],['720','720p HD'],['480','480p'],['360','360p (small file)']];
+  }
+  quality.innerHTML='';
+  options.forEach(function(o){
+    var el=document.createElement('option');
+    el.value=o[0];el.textContent=o[1];quality.appendChild(el);
+  });
+}
+function pasteLink(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(text){
+      if(text){document.getElementById('url').value=text.trim();}
+    }).catch(function(){
+      document.getElementById('url').focus();
+    });
+  }else{
+    document.getElementById('url').focus();
+  }
+}
+updateQuality();
+</script>
+</body>
+</html>
