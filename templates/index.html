@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="dvn8ma1R5MKXBiPkl8sKFJnwRG-etXszAgRNo6O2rQQ" />
 <title>Link2Download - Free Video & Audio Downloader</title>
-<meta name="description" content="Link2Download is a free online video downloader. Paste a link and download MP4 video or MP3 audio from YouTube, Instagram, Facebook and X/Twitter. No sign up needed.">
+<meta name="description" content="Link2Download is a free online video downloader. Paste a link and download MP4 video in the quality you choose, or MP3 audio, from YouTube, Instagram, Facebook and X/Twitter. No sign up needed.">
 <meta name="keywords" content="video downloader, youtube video download, instagram reel download, facebook video download, mp3 download, online downloader, link2download">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
@@ -15,38 +15,150 @@ body{background:linear-gradient(135deg,#0b1e3a,#1e1e2f);min-height:100vh;color:#
 .icon{background:linear-gradient(135deg,#00d4ff,#0077ff);width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
 h1{font-size:38px}
 h1 span{color:#00d4ff;font-size:46px}
-.tagline{color:#cfd8ff;margin-bottom:25px}
+.tagline{color:#cfd8ff;margin-bottom:18px}
+.trusted{background:linear-gradient(135deg,#00c853,#009624);border-radius:16px;padding:16px 12px;margin-bottom:22px;box-shadow:0 8px 24px rgba(0,200,83,.35)}
+.trusted .big{font-size:34px;font-weight:900;letter-spacing:2px;line-height:1.1}
+.trusted .small{font-size:14px;font-weight:bold;color:#e8fff0;margin-top:5px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+.badge{background:rgba(0,212,255,.14);border:1px solid rgba(0,212,255,.45);color:#dff6ff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:bold}
+.linkrow{display:flex;gap:8px;margin-bottom:14px}
+.linkrow input{flex:1;margin-bottom:0}
 input,select{width:100%;padding:15px;border:none;border-radius:12px;font-size:16px;margin-bottom:14px}
-button{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(135deg,#00d4ff,#0077ff);color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
+.pastebtn{width:auto;padding:0 18px;border:none;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:bold;cursor:pointer}
+.row{display:flex;gap:8px}
+.row select{flex:1}
+button.main{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(135deg,#00d4ff,#0077ff);color:#fff;font-size:18px;font-weight:bold;cursor:pointer}
+button.main:disabled{opacity:.65;cursor:wait}
+.note{color:#aebfff;font-size:13px;margin-top:12px;line-height:1.5}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;text-align:left}
+.feature{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+.feature .t{font-weight:bold;font-size:15px;margin-bottom:4px}
+.feature .d{color:#c7d4ff;font-size:13px;line-height:1.45}
+.sites{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.site{background:rgba(255,255,255,.1);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:bold}
+.steps{display:flex;gap:10px;margin-top:20px}
+.step{flex:1;background:rgba(255,255,255,.07);border-radius:14px;padding:14px 8px}
+.step .n{width:30px;height:30px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,#00d4ff,#0077ff);display:flex;align-items:center;justify-content:center;font-weight:900}
+.step .d{font-size:13px;color:#dbe6ff;line-height:1.4}
 .error{background:#ff4d4d;padding:12px;border-radius:10px;margin-bottom:15px}
 .info{max-width:650px;margin:25px auto 0;background:rgba(255,255,255,.06);border-radius:20px;padding:28px 25px;line-height:1.7;color:#e6eaff}
-.info h2{color:#00d4ff;margin:18px 0 8px;font-size:22px}
+.info h2{color:#00d4ff;margin:20px 0 8px;font-size:22px}
 .info h2:first-child{margin-top:0}
+.info ul{margin-left:20px}
+.footer{max-width:650px;margin:22px auto 0;text-align:center;color:#93a7d8;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="container">
+<div class="trusted">
+<div class="big">✓ TRUSTED</div>
+<div class="small">Safe &amp; Free Downloader · No Sign Up · No App Install</div>
+</div>
 <div class="logo"><div class="icon">↓</div><h1>Link<span>2</span>Download</h1></div>
 <p class="tagline">Paste a link, download MP4 video or MP3 audio from YouTube, Instagram, Facebook, and X/Twitter</p>
+<div class="badges">
+<span class="badge">✓ No sign up</span>
+<span class="badge">✓ No app install</span>
+<span class="badge">✓ 100% free</span>
+<span class="badge">✓ Works on phone</span>
+</div>
 {% if error %}<div class="error">{{ error }}</div>{% endif %}
 <form method="POST" action="/download" onsubmit="document.getElementById('btn').innerText='Processing... Please wait';document.getElementById('btn').disabled=true;">
-<input type="text" name="url" placeholder="Paste video link here" required>
-<select name="format">
+<div class="linkrow">
+<input type="text" id="url" name="url" placeholder="Paste video link here" required>
+<button type="button" class="pastebtn" onclick="pasteLink()">Paste</button>
+</div>
+<div class="row">
+<select id="format" name="format" onchange="updateQuality()">
 <option value="mp4">MP4 Video</option>
 <option value="mp3">MP3 Audio</option>
 </select>
-<button id="btn" type="submit">Download Now</button>
-</form>
+<select id="quality" name="quality"></select>
 </div>
+<button id="btn" class="main" type="submit">Download Now</button>
+</form>
+<p class="note">Big videos take a little time. Please wait after tapping Download Now and do not refresh the page.</p>
+<div class="sites">
+<span class="site">▶ YouTube</span>
+<span class="site">◎ Instagram</span>
+<span class="site">f Facebook</span>
+<span class="site">𝕏 Twitter</span>
+</div>
+<div class="features">
+<div class="feature"><div class="t">⚡ Fast Download</div><div class="d">Paste the link and get your file in seconds.</div></div>
+<div class="feature"><div class="t">🎬 HD Quality</div><div class="d">Choose Best, 1080p, 720p, 480p or 360p.</div></div>
+<div class="feature"><div class="t">🎵 Clear MP3</div><div class="d">Save audio in 128, 192 or 320 kbps.</div></div>
+<div class="feature"><div class="t">📱 Phone Friendly</div><div class="d">Works smoothly on phone and computer.</div></div>
+</div>
+<div class="steps">
+<div class="step"><div class="n">1</div><div class="d">Copy video link</div></div>
+<div class="step"><div class="n">2</div><div class="d">Paste it above</div></div>
+<div class="step"><div class="n">3</div><div class="d">Tap Download</div></div>
+</div>
+</div>
+
 <div class="info">
 <h2>Free Online Video Downloader</h2>
-<p>Link2Download lets you download videos and audio from a link in seconds. Copy a video link from YouTube, Instagram, Facebook or X/Twitter, paste it above, choose MP4 for video or MP3 for audio, and tap Download Now. No sign up and no software needed.</p>
+<p>Link2Download lets you download videos and audio from a link in seconds. Copy a video link from YouTube, Instagram, Facebook or X/Twitter, paste it above, choose MP4 for video or MP3 for audio, pick the quality, and tap Download Now.</p>
+
+<h2>Why You Can Trust Link2Download</h2>
+<ul>
+<li><b>No sign up:</b> we never ask for your name, email, password or payment details.</li>
+<li><b>No app to install:</b> everything works in your browser, on phone or computer.</li>
+<li><b>Your link stays private:</b> the link you paste is used only to prepare your download.</li>
+<li><b>Files are not kept:</b> your downloaded file is removed from our server shortly after your download.</li>
+<li><b>Free to use:</b> there is no charge for downloading.</li>
+</ul>
+
+<h2>Choose Your Quality</h2>
+<p>For video you can choose Best quality, or 1080p, 720p, 480p and 360p. Smaller quality means a smaller file and faster download, which is useful when your internet or phone storage is limited. For MP3 audio you can choose 128, 192 or 320 kbps; higher kbps means clearer sound and a slightly bigger file. If the quality you choose is not available for that video, the closest available quality is downloaded.</p>
+
 <h2>How to Download a Video</h2>
-<p>1. Copy the link of the video you want.<br>2. Paste the link in the box above.<br>3. Choose MP4 Video or MP3 Audio.<br>4. Tap Download Now and wait a few seconds.</p>
+<p>1. Copy the link of the video you want.<br>2. Paste the link in the box above, or tap the Paste button.<br>3. Choose MP4 Video or MP3 Audio and pick a quality.<br>4. Tap Download Now and wait a few seconds.</p>
+
 <h2>Download MP3 Audio</h2>
 <p>Want only the sound of a song or video? Choose MP3 Audio and Link2Download will save it as an MP3 file on your phone or computer.</p>
-<h2>Is Link2Download Free?</h2>
-<p>Yes, Link2Download is completely free to use. Please download only videos you have the right to save, and respect the copyright of the original creators.</p>
+
+<h2>Questions and Answers</h2>
+<p><b>Is Link2Download free?</b><br>Yes, it is completely free to use.</p>
+<p><b>Do I need to create an account?</b><br>No. Just paste your link and download.</p>
+<p><b>Why did my download fail?</b><br>The video may be private, removed, or the website may be blocking downloads at that moment. Check that your link is correct and try again after a little while.</p>
+<p><b>Which websites are supported?</b><br>YouTube, Instagram, Facebook and X/Twitter links work in most cases. Private videos cannot be downloaded.</p>
+
+<h2>Please Respect Copyright</h2>
+<p>Please download only videos and audio that you have the right to save, such as your own content or content shared with permission. Link2Download does not host any videos; it only helps you save a copy from a link you provide. All rights belong to the original creators.</p>
 </div>
+
+<p class="footer">© 2026 Link2Download · Free video and audio downloader<br>Made for personal use. Please respect the rights of content creators.</p>
+
+<script>
+function updateQuality(){
+  var format=document.getElementById('format').value;
+  var quality=document.getElementById('quality');
+  var options;
+  if(format==='mp3'){
+    options=[['192','MP3 · 192 kbps (recommended)'],['320','MP3 · 320 kbps (best sound)'],['128','MP3 · 128 kbps (small file)']];
+  }else{
+    options=[['best','Best quality'],['1080','1080p Full HD'],['720','720p HD'],['480','480p'],['360','360p (small file)']];
+  }
+  quality.innerHTML='';
+  options.forEach(function(o){
+    var el=document.createElement('option');
+    el.value=o[0];el.textContent=o[1];quality.appendChild(el);
+  });
+}
+function pasteLink(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(text){
+      if(text){document.getElementById('url').value=text.trim();}
+    }).catch(function(){
+      document.getElementById('url').focus();
+    });
+  }else{
+    document.getElementById('url').focus();
+  }
+}
+updateQuality();
+</script>
 </body>
 </html>
