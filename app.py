@@ -86,6 +86,12 @@ def download():
     if ffmpeg:
         ydl_opts["ffmpeg_location"] = ffmpeg
 
+    # YouTube cookies (Render Secret File). Sirf tab lagegi jab file mojood ho.
+    for cookie_path in ("/etc/secrets/cookies.txt", "cookies.txt"):
+        if os.path.exists(cookie_path):
+            ydl_opts["cookiefile"] = cookie_path
+            break
+
     if fmt == "mp3":
         if quality not in AUDIO_QUALITIES:
             quality = "192"
@@ -100,15 +106,34 @@ def download():
         if quality not in VIDEO_QUALITIES:
             quality = "best"
         if quality == "best":
-            ydl_opts["format"] = "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
+            ydl_opts["format"] = ("bv*[vcodec^=avc1][ext=mp4]+ba[acodec^=mp4a]/"
+                "b[vcodec^=avc1][ext=mp4]/bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b")
         else:
             ydl_opts["format"] = (
+                "bv*[height<=" + quality + "][vcodec^=avc1][ext=mp4]+ba[acodec^=mp4a]/"
+                "b[height<=" + quality + "][vcodec^=avc1][ext=mp4]/"
                 "bv*[height<=" + quality + "][ext=mp4]+ba[ext=m4a]/"
                 "bv*[height<=" + quality + "]+ba/"
                 "b[height<=" + quality + "][ext=mp4]/"
                 "b[height<=" + quality + "]/b"
             )
         ydl_opts["merge_output_format"] = "mp4"
+        # Har video ko aam MP4 (H.264 + AAC) mein badal do,
+        # taake iPhone, Android aur laptop sab par chale.
+        ydl_opts["postprocessors"] = [{
+            "key": "FFmpegVideoConvertor",
+            "preferedformat": "mp4",
+        }]
+        ydl_opts["postprocessor_args"] = {
+            "videoconvertor": [
+                "-c:v", "libx264",
+                "-preset", "veryfast",
+                "-crf", "23",
+                "-c:a", "aac",
+                "-b:a", "128k",
+                "-movflags", "+faststart",
+            ]
+        }
         ext = "mp4"
 
     try:
